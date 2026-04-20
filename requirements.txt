@@ -1,0 +1,13 @@
+pandas>=2.0.0,<3.0
+geopandas>=0.14.0,<2.0
+shapely>=2.0.0
+pyarrow>=14.0.0
+# h3-py: 3.x e 4.x são incompatíveis em API. O código usa shim (generate_grid.py).
+# Para reprodutibilidade pinar uma das duas versões:
+h3>=3.7.6,<4.0
+numpy>=1.26.0
+requests>=2.31.0
+fiona>=1.9.0
+pyproj>=3.6.0
+scipy>=1.11.0
+openpyxl>=3.1.0

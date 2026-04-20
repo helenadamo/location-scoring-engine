@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BH Investment Score — Motor de Vocação Territorial</title>
+  <meta name="description" content="Análise espacial de oportunidades de investimento em Belo Horizonte com dados abertos da PBH." />
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@200;300;400;500;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+  <!-- ── Profile Selector (dropdown, top-left over map) ─────────────────── -->
+  <div id="profile-selector" aria-label="Perfil de investimento">
+    <button id="ps-trigger" class="ps-trigger" aria-haspopup="listbox" aria-expanded="false">
+      <span class="ps-trigger-num" id="ps-trigger-num">01</span>
+      <span class="ps-trigger-name" id="ps-trigger-name">Conveniência</span>
+      <span class="ps-trigger-caret" aria-hidden="true">▾</span>
+    </button>
+    <div class="ps-menu" id="ps-menu" role="listbox" hidden>
+      <button class="ps-item active" data-profile="convenience_retail" role="option">
+        <span class="ps-num">01</span>
+        <span class="ps-name">Conveniência</span>
+      </button>
+      <button class="ps-item" data-profile="health_services" role="option">
+        <span class="ps-num">02</span>
+        <span class="ps-name">Saúde</span>
+      </button>
+      <button class="ps-item" data-profile="urban_services" role="option">
+        <span class="ps-num">03</span>
+        <span class="ps-name">Serviços Urbanos</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- ── Layer Controls (top-right) ─────────────────────────────────────── -->
+  <div id="layers-rail" aria-label="Camadas do mapa">
+    <div class="lr-group">
+      <span class="lr-label">Score</span>
+      <button class="lr-link active" data-layer="opportunity_score">Oportunidade</button>
+      <button class="lr-link" data-layer="best_fit">Melhor Perfil</button>
+    </div>
+    <div class="lr-group">
+      <span class="lr-label">Mercado</span>
+      <button class="lr-link" data-layer="competition_pressure">Concorrência</button>
+      <button class="lr-link" data-layer="market_potential">Potencial</button>
+    </div>
+    <div class="lr-group">
+      <span class="lr-label">Contexto</span>
+      <button class="lr-link" data-layer="restriction_penalty">Restrição</button>
+      <button class="lr-link" data-layer="accessibility_score">Acessibilidade</button>
+      <button class="lr-link" data-layer="urban_attractiveness">Atratividade</button>
+    </div>
+    <button class="lr-chip" id="btn-sweet-spots" title="Mostra apenas hexágonos no quadrante Melhor Oportunidade">
+      <span class="lr-chip-dot"></span>
+      <em>Só</em> Melhores
+    </button>
+  </div>
+
+  <!-- ── Botão Guia (abre o modal explicativo) ──────────────────────────── -->
+  <button id="btn-guide" class="btn-guide" aria-label="Como ler os índices" title="Como ler os índices">i</button>
+
+  <!-- ── Mapa ───────────────────────────────────────────────────────────── -->
+  <div id="map"></div>
+
+  <!-- Tooltip flutuante de hover -->
+  <div id="hover-tooltip" class="hover-tooltip hidden"></div>
+
+  <!-- ── Slider de opacidade dos hex (rodapé central) ─────────────────────── -->
+  <div id="opacity-bar" aria-label="Opacidade dos hexágonos">
+    <span class="opacity-label">opacidade</span>
+    <input type="range" id="opacity-slider" min="10" max="100" step="1" value="72" />
+    <span class="opacity-value" id="opacity-value">72%</span>
+  </div>
+
+  <!-- ── Legenda ────────────────────────────────────────────────────────── -->
+  <div id="legend">
+    <div class="legend-title" id="legend-title">Oportunidade</div>
+    <div class="legend-items" id="legend-items"></div>
+  </div>
+
+  <!-- ── Painel de INSIGHTS (esquerda) ──────────────────────────────────── -->
+  <aside id="insights-panel" class="insights-panel">
+    <button id="insights-toggle" aria-label="Recolher painel de insights">‹</button>
+
+    <div class="insights-header">
+      <div class="insights-sub" id="insights-profile-label">—</div>
+    </div>
+
+    <!-- KPIs da cidade -->
+    <div class="kpi-grid" id="kpi-grid"></div>
+
+    <!-- Distribuição em quadrantes -->
+    <div class="section">
+      <div class="section-title">Quadrantes</div>
+      <div class="quadrant-bar" id="quadrant-bar"></div>
+      <div class="quadrant-legend" id="quadrant-legend"></div>
+    </div>
+
+    <!-- Comparativo entre perfis -->
+    <div class="section">
+      <div class="section-title">Perfis</div>
+      <div class="profile-compare" id="profile-compare"></div>
+    </div>
+
+    <!-- Top oportunidades -->
+    <div class="section">
+      <div class="section-title">Top Oportunidades</div>
+      <ol class="ranked-list" id="top-hex-list"></ol>
+    </div>
+
+    <!-- Top melhores oportunidades -->
+    <div class="section">
+      <div class="section-title">Melhores Oportunidades</div>
+      <ol class="ranked-list compact" id="top-sweet-list"></ol>
+    </div>
+  </aside>
+
+  <!-- ── Painel Lateral DETALHE (direita) ──────────────────────────────── -->
+  <aside id="side-panel" class="side-panel hidden" role="complementary">
+    <button id="panel-close" aria-label="Fechar painel">✕</button>
+
+    <div class="panel-header">
+      <div class="panel-hex-id" id="panel-hex-id">—</div>
+      <div class="panel-bairro" id="panel-bairro">—</div>
+      <div class="badge-row">
+        <div class="opportunity-badge" id="panel-class-badge">—</div>
+        <div class="quadrant-badge" id="panel-quadrant-badge">—</div>
+      </div>
+    </div>
+
+    <div class="score-highlight">
+      <div class="score-row">
+        <div>
+          <div class="score-label">Opportunity Score</div>
+          <div class="score-value" id="panel-score">—</div>
+          <div class="score-percentile" id="panel-percentile">—</div>
+        </div>
+        <div class="best-fit-stamp" id="best-fit-stamp">
+          <div class="bf-name" id="best-fit-name">—</div>
+        </div>
+      </div>
+      <div class="score-bar-wrap">
+        <div class="score-bar" id="panel-score-bar"></div>
+      </div>
+    </div>
+
+    <!-- ── Tabs ── -->
+    <div class="tab-bar" role="tablist">
+      <button class="tab-btn active" data-tab="score">Score</button>
+      <button class="tab-btn" data-tab="competition">Concorrência</button>
+      <button class="tab-btn" data-tab="urban">Urbano</button>
+      <button class="tab-btn" data-tab="profiles">Perfis</button>
+    </div>
+
+    <!-- ── Tab: SCORE (decomposição das 5 features) ── -->
+    <div class="tab-content active" id="tab-score">
+      <div class="metrics-grid">
+        <div class="metric-card positive">
+          <span class="metric-dot"></span>
+          <div class="metric-label">Potencial de Mercado</div>
+          <div class="metric-value" id="m-market">—</div>
+          <div class="metric-bar-wrap"><div class="metric-bar" id="mb-market"></div></div>
+        </div>
+        <div class="metric-card positive">
+          <span class="metric-dot"></span>
+          <div class="metric-label">Acessibilidade</div>
+          <div class="metric-value" id="m-access">—</div>
+          <div class="metric-bar-wrap"><div class="metric-bar" id="mb-access"></div></div>
+        </div>
+        <div class="metric-card positive">
+          <span class="metric-dot"></span>
+          <div class="metric-label">Atratividade Urbana</div>
+          <div class="metric-value" id="m-attract">—</div>
+          <div class="metric-bar-wrap"><div class="metric-bar" id="mb-attract"></div></div>
+        </div>
+        <div class="metric-card negative">
+          <span class="metric-dot"></span>
+          <div class="metric-label">Pressão Competitiva</div>
+          <div class="metric-value" id="m-compete">—</div>
+          <div class="metric-bar-wrap"><div class="metric-bar" id="mb-compete"></div></div>
+        </div>
+        <div class="metric-card negative">
+          <span class="metric-dot"></span>
+          <div class="metric-label">Penalidade Regulatória</div>
+          <div class="metric-value" id="m-restrict">—</div>
+          <div class="metric-bar-wrap"><div class="metric-bar" id="mb-restrict"></div></div>
+        </div>
+        <div class="metric-card positive" id="extra-feature-card">
+          <span class="metric-dot"></span>
+          <div class="metric-label" id="extra-feature-label">—</div>
+          <div class="metric-value" id="m-extra">—</div>
+          <div class="metric-bar-wrap"><div class="metric-bar" id="mb-extra"></div></div>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- ── Tab: CONCORRÊNCIA ── -->
+    <div class="tab-content" id="tab-competition">
+      <div class="ctx-grid">
+        <div class="ctx-card">
+          <div class="ctx-label">Estabelecimentos no hex</div>
+          <div class="ctx-value" id="cx-estab">—</div>
+        </div>
+        <div class="ctx-card">
+          <div class="ctx-label">Diversidade CNAE</div>
+          <div class="ctx-value" id="cx-cnae">—</div>
+        </div>
+        <div class="ctx-card highlight">
+          <div class="ctx-label">Pressão Competitiva</div>
+          <div class="ctx-value" id="cx-pressure">—</div>
+          <div class="ctx-bar"><div id="cx-pressure-bar"></div></div>
+        </div>
+        <div class="ctx-card">
+          <div class="ctx-label">UBS no entorno (800m)</div>
+          <div class="ctx-value" id="cx-ubs">—</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── Tab: URBANO ── -->
+    <div class="tab-content" id="tab-urban">
+      <div class="ctx-grid">
+        <div class="ctx-card">
+          <div class="ctx-label">Embarques diários (800m)</div>
+          <div class="ctx-value" id="ur-embark">—</div>
+        </div>
+        <div class="ctx-card">
+          <div class="ctx-label">Paradas (400m)</div>
+          <div class="ctx-value" id="ur-stops">—</div>
+        </div>
+        <div class="ctx-card highlight">
+          <div class="ctx-label">Permissividade</div>
+          <div class="ctx-value" id="ur-perm">—</div>
+          <div class="ctx-bar"><div id="ur-perm-bar"></div></div>
+        </div>
+        <div class="ctx-card">
+          <div class="ctx-label">Centralidade do hex</div>
+          <div class="ctx-value" id="ur-cent">—</div>
+        </div>
+      </div>
+      <div class="regulation-tag" id="regulation-tag">
+        <span id="regulation-icon">·</span>
+        <span id="regulation-text">Regulação: —</span>
+      </div>
+    </div>
+
+    <!-- ── Tab: PERFIS (comparativo) ── -->
+    <div class="tab-content" id="tab-profiles">
+      <div class="profiles-stack" id="profiles-stack"></div>
+    </div>
+  </aside>
+
+  <!-- ── Guide Modal (welcome / como ler os índices) ────────────────────── -->
+  <div id="guide-modal" class="guide-modal hidden" aria-hidden="true" role="dialog" aria-labelledby="guide-title">
+    <div class="guide-backdrop" data-close></div>
+    <div class="guide-card" role="document">
+      <button class="guide-close" data-close aria-label="Fechar">×</button>
+
+      <div class="guide-eyebrow">guia rápido · 30 segundos</div>
+      <h1 class="guide-title" id="guide-title">Como ler o mapa</h1>
+      <p class="guide-lede">
+        Cada hexágono é uma área de ~0,73 km² de Belo Horizonte. As cores e números mostram quão promissora ela é para o perfil escolhido.
+      </p>
+
+      <div class="guide-section">
+        <div class="guide-h">O score (0 a 1)</div>
+        <p class="guide-p">A nota final de oportunidade. Quanto maior, melhor.</p>
+        <div class="guide-scale">
+          <div class="gs-bar">
+            <div class="gs-segment s-bad">0,00 – 0,30</div>
+            <div class="gs-segment s-mid">0,30 – 0,55</div>
+            <div class="gs-segment s-good">0,55 – 1,00</div>
+          </div>
+          <div class="gs-labels">
+            <span>fraco</span><span>mediano</span><span>forte</span>
+          </div>
+        </div>
+        <p class="guide-tip"><strong>0,22</strong> = abaixo da média da cidade. <strong>0,68</strong> = top da cidade.</p>
+      </div>
+
+      <div class="guide-section">
+        <div class="guide-h">Percentil ("top X%")</div>
+        <p class="guide-p">Onde esse hex está no ranking. Um <strong>top 5%</strong> é melhor que 95% das outras áreas — independente do número absoluto.</p>
+      </div>
+
+      <div class="guide-section">
+        <div class="guide-h">Quadrantes estratégicos</div>
+        <div class="guide-quad">
+          <div class="gq-item gq-sweet"><span class="gq-dot"></span><div><strong>Melhor Oportunidade</strong><em>alto mercado · baixa concorrência → entrar</em></div></div>
+          <div class="gq-item gq-sat"><span class="gq-dot"></span><div><strong>Saturado</strong><em>alto mercado · alta concorrência → disputado</em></div></div>
+          <div class="gq-item gq-emerg"><span class="gq-dot"></span><div><strong>Emergente</strong><em>baixo mercado · baixa concorrência → aposta</em></div></div>
+          <div class="gq-item gq-avoid"><span class="gq-dot"></span><div><strong>Evitar</strong><em>baixo mercado · alta concorrência → não vale</em></div></div>
+        </div>
+      </div>
+
+      <div class="guide-section">
+        <div class="guide-h">As 5 features que compõem o score</div>
+        <ul class="guide-features">
+          <li><span class="gf-pos">+</span> <strong>Potencial de Mercado</strong> — população, domicílios e fluxo de embarques no entorno. Mais alto = mais demanda.</li>
+          <li><span class="gf-pos">+</span> <strong>Acessibilidade</strong> — paradas de ônibus + embarques diários. Mais alto = mais gente passa.</li>
+          <li><span class="gf-pos">+</span> <strong>Atratividade Urbana</strong> — permissividade da zona + centralidade + amenidades. Mais alto = ambiente urbano favorável.</li>
+          <li><span class="gf-neg">−</span> <strong>Pressão Competitiva</strong> — quantos concorrentes do perfil já operam ali. Mais alto = mercado mais disputado.</li>
+          <li><span class="gf-neg">−</span> <strong>Penalidade Regulatória</strong> — restrições de zoneamento. Mais alto = mais difícil licenciar.</li>
+        </ul>
+        <p class="guide-tip">Cada feature vai de <strong>0 a 1</strong>. Os pesos no score final mudam por perfil — saúde penaliza mais concorrência, varejo valoriza mais fluxo.</p>
+      </div>
+
+      <div class="guide-section">
+        <div class="guide-h">Como usar</div>
+        <ol class="guide-steps">
+          <li><strong>Escolha um perfil</strong> no canto superior esquerdo (varejo, saúde ou serviços).</li>
+          <li><strong>Passe o mouse</strong> em qualquer hex para comparar os 3 perfis ali.</li>
+          <li><strong>Clique</strong> para abrir a análise completa com as features detalhadas.</li>
+          <li>Use a aba <em>Camadas</em> à direita para alternar entre score, concorrência, restrição etc.</li>
+        </ol>
+      </div>
+
+      <div class="guide-actions">
+        <button class="guide-cta" data-close>Entendi, ver o mapa</button>
+        <label class="guide-skip"><input type="checkbox" id="guide-skip-next" checked /> não mostrar de novo</label>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── Loading Overlay ───────────────────────────────────────────────── -->
+  <div id="loading-overlay">
+    <div class="loader-box">
+      <div class="loader-spinner"></div>
+      <div class="loader-text">Belo Horizonte</div>
+    </div>
+  </div>
+
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,55 @@
+# python
+__pycache__/
+*.py[cod]
+*.pyo
+*.egg-info/
+.eggs/
+build/
+dist/
+
+# virtual envs
+.venv/
+venv/
+env/
+ENV/
+myenv/
+
+# jupyter
+.ipynb_checkpoints/
+
+# pipeline data (regenerável; o front usa só frontend/data/)
+data/raw/
+data/processed/
+data/outputs/
+data/_inspect/
+data/**/FAILED_*.log
+data/**/manifest*.json
+
+# logs e temporários
+*.log
+logs/
+tmp/
+.tmp/
+*.tmp
+
+# secrets
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# editores / sistema
+.vscode/
+.idea/
+*.swp
+*.swo
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# frontend
+node_modules/
+package-lock.json
+yarn.lock
+frontend/fonts/
