@@ -56,8 +56,8 @@ em, i { font-style: normal; }
   --shadow-lg:      0 22px 60px rgba(45, 60, 72, 0.14);
   --transition:     0.22s cubic-bezier(0.4, 0, 0.2, 1);
 
-  --serif:          'Manrope', 'Inter', system-ui, -apple-system, sans-serif;
-  --mono:           'JetBrains Mono', 'SFMono-Regular', Menlo, monospace;
+  --serif:          'Space Grotesk', system-ui, -apple-system, sans-serif;
+  --mono:           'Space Grotesk', monospace;
 }
 
 html, body {
