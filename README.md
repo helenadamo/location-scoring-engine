@@ -8,10 +8,6 @@
 
 ## sobre o projeto
 
-a maior parte das ferramentas de localização responde a uma pergunta só onde está a concorrência? esse projeto vai um passo além e responde:
-
-> onde estão as áreas de bh com vocação para um tipo específico de investimento, e por quê?
-
 para cada hexágono H3 (resolução 8, ~0,73 km²) eu calculo um *opportunity score* combinando mercado, acessibilidade, atratividade urbana, concorrência e restrição regulatória. o score muda conforme o perfil: varejo, saúde e serviços enxergam o território de formas diferentes, e isso fica explícito nos pesos e na composição das features.
 
 o frontend não recalcula nada. consome dois arquivos pré-computados (`hex_score.geojson` + `insights.json`) e desenha mapa, KPIs e explicabilidade. quem abre pela primeira vez encontra um guia de 30 segundos no botão `i`, no topo da drawer.
