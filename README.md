@@ -1,4 +1,3 @@
-# bh investment score
 
 ![Demonstração do Dashboard](docs/assets/video_demo.gif)
 
