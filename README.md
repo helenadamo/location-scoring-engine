@@ -1,6 +1,8 @@
 # bh investment score
 
-> motor de vocação territorial para investimento em belo horizonte. pipeline ETL sobre 12 datasets abertos da PBH, score por perfil de negócio e um dashboard interativo.
+<video src="docs/assets/video_demo.mp4" autoplay loop muted playsinline width="100%"></video>
+
+> motor de vocação territorial usando plataforma de dados abertos de belo horizonte. pipeline ETL sobre 12 datasets abertos da PBH, score por perfil de negócio e um dashboard interativo.
 
 ---
 
@@ -10,7 +12,7 @@ a maior parte das ferramentas de localização responde a uma pergunta só onde 
 
 > onde estão as áreas de bh com vocação para um tipo específico de investimento, e por quê?
 
-para cada hexágono H3 (resolução 8, ~0,73 km²) eu calculo um *opportunity score* combinando mercado, acessibilidade, atratividade urbana, concorrência e restrição regulatória. o score muda conforme o perfil — varejo, saúde e serviços enxergam o território de formas diferentes, e isso fica explícito nos pesos e na composição das features.
+para cada hexágono H3 (resolução 8, ~0,73 km²) eu calculo um *opportunity score* combinando mercado, acessibilidade, atratividade urbana, concorrência e restrição regulatória. o score muda conforme o perfil: varejo, saúde e serviços enxergam o território de formas diferentes, e isso fica explícito nos pesos e na composição das features.
 
 o frontend não recalcula nada. consome dois arquivos pré-computados (`hex_score.geojson` + `insights.json`) e desenha mapa, KPIs e explicabilidade. quem abre pela primeira vez encontra um guia de 30 segundos no botão `i`, no topo da drawer.
 
@@ -36,7 +38,7 @@ cada módulo roda isolado (`python src/<modulo>.py`), o que ajuda quando você q
 
 ## perfis de investimento
 
-são três perfis, cada um com pesos e composição de features próprios. `convenience_retail` cobre minimercado, padaria, farmácia — gente sensível a fluxo (embarque) e densidade, e que penaliza forte concorrência próxima. `health_services` cobre clínicas, laboratórios e odontologia, onde o que pesa é densidade populacional e a presença de UBS pública por perto. `urban_services` cobre lavanderia, manutenção predial, instalação elétrica/hidráulica — mercado pulverizado, em que densidade residencial conta mais.
+são três perfis, cada um com pesos e composição de features próprios. `convenience_retail` cobre minimercado, padaria, farmácia, gente sensível a fluxo (embarque) e densidade, e que penaliza forte concorrência próxima. `health_services` cobre clínicas, laboratórios e odontologia, onde o que pesa é densidade populacional e a presença de UBS pública por perto. `urban_services` cobre lavanderia, manutenção predial, instalação elétrica/hidráulica — mercado pulverizado, em que densidade residencial conta mais.
 
 a diferenciação não é cosmética. detalhe em [como o score é calculado](#como-o-score-é-calculado).
 
@@ -121,7 +123,7 @@ as cinco features estão todas em escala 0–1. `market_potential` (+) reúne po
 
 os quadrantes estratégicos saem da mediana de mercado e concorrência *dentro do perfil*: `sweet_spot` (melhor oportunidade) é mercado acima e concorrência abaixo; `saturated` é tudo acima; `emerging` é tudo abaixo; `avoid` é mercado abaixo e concorrência acima. usar mediana em vez de threshold fixo evita calibração arbitrária e mantém a classificação robusta a mudanças nos dados.
 
-para cada hex também ficam salvos `top_positive_factor`, `second_positive_factor` e `top_negative_factor` — as features que mais empurraram o score para cima e para baixo. na UI isso vira uma frase no painel direito.
+para cada hex também ficam salvos `top_positive_factor`, `second_positive_factor` e `top_negative_factor`: as features que mais empurraram o score para cima e para baixo. na UI isso vira uma frase no painel direito.
 
 sobre como ler um valor absoluto, a convenção do front e do guia é simples: 0,00–0,30 é fraco, 0,30–0,55 mediano e 0,55–1,00 forte. para comparar áreas, o percentil é mais confiável que o valor bruto.
 
@@ -182,11 +184,11 @@ algumas decisões pequenas que mudam bastante o uso: hover dá um mini-tooltip c
 
 ## decisões de projeto
 
-o cálculo todo fica no backend e o frontend só renderiza — performance previsível e o produto inteiro pode ser servido como arquivo estático.
+o cálculo todo fica no backend e o frontend só renderiza: performance previsível e o produto inteiro pode ser servido como arquivo estático.
 
 a diferenciação real entre os perfis vem de pesos *e* composição de features mudando juntos. se só os pesos mudassem, varejo, saúde e serviços virariam a mesma camada com cor diferente.
 
-os quadrantes usam mediana em vez de threshold fixo. é robusto a mudanças nos dados e não exige calibração arbitrária — se a cidade inteira ficar mais competitiva, o sweet spot continua sendo "acima da mediana de mercado, abaixo da mediana de concorrência".
+os quadrantes usam mediana em vez de threshold fixo. é robusto a mudanças nos dados e não exige calibração arbitrária: se a cidade inteira ficar mais competitiva, o sweet spot continua sendo "acima da mediana de mercado, abaixo da mediana de concorrência".
 
 o score sai em três escalas: bruto preserva sinal para análise, normalizado colore o mapa, percentil é a leitura mais intuitiva ("top 5%"). cada um resolve um caso de uso.
 

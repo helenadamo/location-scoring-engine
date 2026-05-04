@@ -5,11 +5,11 @@ em, i { font-style: normal; }
 
 :root {
   /* Brand */
-  --teal:           #23504D;
-  --teal-deep:      #142a28;
-  --teal-soft:      rgba(35, 80, 77, 0.10);
-  --teal-mid:       rgba(35, 80, 77, 0.20);
-  --teal-glass:     rgba(35, 80, 77, 0.06);
+  --teal:           #59758D;
+  --teal-deep:      #3a5063;
+  --teal-soft:      rgba(89, 117, 141, 0.10);
+  --teal-mid:       rgba(89, 117, 141, 0.20);
+  --teal-glass:     rgba(89, 117, 141, 0.06);
   --cream:          #DCDBCE;
   --cream-soft:     #E8E6DA;
   --cream-warm:     #F0EEE3;
@@ -23,10 +23,10 @@ em, i { font-style: normal; }
   --glass-bg:       rgba(251, 250, 244, 0.65);
   --glass-bg-deep:  rgba(251, 250, 244, 0.85);
   --glass-blur:     saturate(180%) blur(22px);
-  --glass-edge:     inset 0 0 0 1px rgba(255,255,255,0.4), inset 0 -1px 0 rgba(35,57,54,0.04);
+  --glass-edge:     inset 0 0 0 1px rgba(255,255,255,0.4), inset 0 -1px 0 rgba(45, 60, 72, 0.04);
 
-  --border:         rgba(35, 57, 54, 0.06);
-  --border-strong:  rgba(35, 57, 54, 0.14);
+  --border:         rgba(45, 60, 72, 0.06);
+  --border-strong:  rgba(45, 60, 72, 0.14);
 
   --text-primary:   #1d2e2c;
   --text-secondary: #556462;
@@ -35,14 +35,14 @@ em, i { font-style: normal; }
 
   --good:           #6f8f6a;
   --good-soft:      rgba(111, 143, 106, 0.14);
-  --warn:           #b89968;
-  --warn-soft:      rgba(184, 153, 104, 0.16);
+  --warn:           #B85E45;
+  --warn-soft:      rgba(184, 94, 69, 0.16);
   --danger:         #ad6a64;
   --danger-soft:    rgba(173, 106, 100, 0.14);
   --info:           #5a7a8e;
   --info-soft:      rgba(90, 122, 142, 0.14);
 
-  --score-low:      #b89968;
+  --score-low:      var(--warn);
   --score-mid:      #7a8e6b;
   --score-high:     var(--teal);
 
@@ -50,10 +50,10 @@ em, i { font-style: normal; }
   --panel-width:    400px;
   --radius:         14px;
   --radius-sm:      10px;
-  --shadow-xs:      0 1px 2px rgba(35,57,54,0.04);
-  --shadow-sm:      0 2px 6px rgba(35,57,54,0.06);
-  --shadow:         0 8px 28px rgba(35,57,54,0.10);
-  --shadow-lg:      0 22px 60px rgba(35,57,54,0.14);
+  --shadow-xs:      0 1px 2px rgba(45, 60, 72, 0.04);
+  --shadow-sm:      0 2px 6px rgba(45, 60, 72, 0.06);
+  --shadow:         0 8px 28px rgba(45, 60, 72, 0.10);
+  --shadow-lg:      0 22px 60px rgba(45, 60, 72, 0.14);
   --transition:     0.22s cubic-bezier(0.4, 0, 0.2, 1);
 
   --serif:          'Manrope', 'Inter', system-ui, -apple-system, sans-serif;

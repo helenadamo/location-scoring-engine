@@ -59,8 +59,8 @@ const LAYER_CONFIG = {
 
 const QUADRANT_COLORS = {
   sweet_spot: "#6f8f6a",
-  saturated:  "#b89968",
-  emerging:   "#5a7a8e",
+  saturated:  "#B85E45",
+  emerging:   "#59758D",
   avoid:      "#ad6a64",
 };
 
@@ -72,14 +72,14 @@ const QUADRANT_LABELS = {
 };
 
 const PROFILE_COLORS = {
-  convenience_retail: "#b89968",
-  health_services:    "#23504D",
+  convenience_retail: "#B85E45",
+  health_services:    "#59758D",
   urban_services:     "#5a7a8e",
 };
 
 const PALETTES = {
-  positive: ["#F0EEE3", "#DCDBCE", "#A6B5A9", "#5C7E78", "#23504D"],
-  negative: ["#F0EEE3", "#E6D5CF", "#D2A89F", "#B07F76", "#7A4540"],
+  positive: ["#F0EEE3", "#D2DEE8", "#A4BCCC", "#7898B0", "#59758D"],
+  negative: ["#F0EEE3", "#EED2CC", "#E0AB9F", "#CF8371", "#B85E45"],
 };
 
 const CLASS_LABELS = {
@@ -330,7 +330,7 @@ function renderLayer() {
 
 function onHover(_e, feature, layer) {
   if (layer === selectedLayer) return;
-  layer.setStyle({ fillOpacity: HEX_HOVER_OPACITY, weight: 1, color: "#23504D" });
+  layer.setStyle({ fillOpacity: HEX_HOVER_OPACITY, weight: 1, color: "#59758D" });
   showTooltip(feature.properties);
 }
 function onHoverOut(_e, layer) {
@@ -340,7 +340,7 @@ function onHoverOut(_e, layer) {
 function onClick(e, feature, layer) {
   if (selectedLayer) hexLayer.resetStyle(selectedLayer);
   selectedLayer = layer;
-  layer.setStyle({ fillOpacity: HEX_SELECTED_OPACITY, weight: 1.8, color: "#183936" });
+  layer.setStyle({ fillOpacity: HEX_SELECTED_OPACITY, weight: 1.8, color: "#3a5063" });
   openPanel(feature.properties);
   L.DomEvent.stopPropagation(e);
 }
@@ -351,7 +351,7 @@ function flyToHex(hexId) {
   map.flyToBounds(layer.getBounds(), { padding: [80, 80], duration: 0.6, maxZoom: 16 });
   if (selectedLayer) hexLayer.resetStyle(selectedLayer);
   selectedLayer = layer;
-  layer.setStyle({ fillOpacity: HEX_SELECTED_OPACITY, weight: 1.8, color: "#183936" });
+  layer.setStyle({ fillOpacity: HEX_SELECTED_OPACITY, weight: 1.8, color: "#3a5063" });
   openPanel(layer.feature.properties);
 }
 
