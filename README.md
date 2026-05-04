@@ -1,6 +1,6 @@
 # bh investment score
 
-![Demonstração do Dashboard](docs/assets/video_demo.mp4)
+<video src="https://raw.githubusercontent.com/helenadamo/bh-investment-score/main/docs/assets/video_demo.mp4" autoplay loop muted playsinline width="100%"></video>
 
 > motor de vocação territorial usando plataforma de dados abertos de belo horizonte. pipeline ETL sobre 12 datasets abertos da PBH, score por perfil de negócio e um dashboard interativo.
 
